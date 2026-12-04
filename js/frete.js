@@ -14,7 +14,7 @@
     whatsapp: '5521990434444',
     /* Site no GitHub Pages (sem PHP): cole aqui o endereço do Worker da Cloudflare,
        ex.: 'https://votasgu-frete.SEU-USUARIO.workers.dev'. Vazio = usa api/frete.php (hospedagem com PHP). */
-    endpointExterno: ''
+    endpointExterno: 'https://votasgu-frete.victor-ribeiro.workers.dev'
   };
 
   // api/frete.php fica um nível acima da pasta js/, funciona na home e nas páginas de produto
