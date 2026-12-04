@@ -27,6 +27,7 @@
   var freteProduto = null;   // { cep, opcoes, escolhido }
   var freteFalhou = false;   // cálculo deu erro (ex.: produto sem medidas): compra segue com "frete a calcular"
   var freteCalculando = false;
+  var sequenciaFrete = 0;
 
   function opcaoEscolhida(){
     if(!freteProduto) return null;
@@ -43,6 +44,9 @@
     var nome = botaoProduto.dataset.produto;
     var subtotal = parseFloat(botaoProduto.dataset.preco) * qtd;
     var texto = 'Olá! Quero comprar:\n- ' + qtd + 'x ' + nome + ' (' + moeda(subtotal) + ')';
+    if(window.Catalogo && window.Catalogo[nome] && window.Catalogo[nome].precoFicticio){
+      texto += '\nPreço fictício para demonstração; confirmar o valor real.';
+    }
     var opcao = opcaoEscolhida();
     if(opcao){
       var envio = (opcao.empresa && opcao.empresa !== opcao.nome ? opcao.empresa + ' ' : '') + opcao.nome;
@@ -96,6 +100,7 @@
 
     var calcularEExibirFrete = function(cep){
       var itens = [{ nome: botaoProduto.dataset.produto, preco: parseFloat(botaoProduto.dataset.preco), qtd: qtdSelecionada() }];
+      var sequencia = ++sequenciaFrete;
       var anterior = freteProduto;
       freteCalculando = true;
       freteFalhou = false;
@@ -104,6 +109,7 @@
       freteLista.hidden = true;
       freteCalcBtn.disabled = true;
       Frete.calcular(cep, itens).then(function(opcoes){
+        if(sequencia !== sequenciaFrete) return;
         Frete.salvarCep(cep);
         var mantido = anterior && opcoes.some(function(o){ return String(o.id) === String(anterior.escolhido); });
         freteProduto = { cep: Frete.formatarCep(cep), opcoes: opcoes, escolhido: mantido ? anterior.escolhido : opcoes[0].id };
@@ -118,6 +124,7 @@
         });
         atualizarLinkComprar();
       }).catch(function(erro){
+        if(sequencia !== sequenciaFrete) return;
         freteProduto = null;
         freteFalhou = Frete.somenteDigitos(cep).length === 8;
         if(freteFalhou) Frete.salvarCep(cep);
@@ -149,6 +156,25 @@
 
     /* CEP já salvo de outra visita: mostra as opções logo ao abrir a página */
     if(Frete.somenteDigitos(freteCepInput.value).length === 8) calcularEExibirFrete(freteCepInput.value);
+  }
+
+  document.addEventListener('votasgu:produto-variante', function(){
+    sequenciaFrete++;
+    freteProduto = null;
+    freteFalhou = false;
+    freteCalculando = false;
+    if(temFrete){
+      freteBtnParaVariante();
+    }
+    atualizarLinkComprar();
+    if(painelParcelas) atualizarParcelas();
+  });
+
+  function freteBtnParaVariante(){
+    freteCalcBtn.disabled = false;
+    freteMensagem.classList.remove('erro');
+    freteMensagem.textContent = '';
+    freteLista.hidden = true;
   }
 
   /* ---- Comprar: vai para o WhatsApp com a entrega escolhida; sem CEP, segue com "frete a calcular" ---- */
@@ -257,16 +283,18 @@
   if(painelParcelas){
     var toggleParcelas = painelParcelas.querySelector('.parcelas-toggle');
     var listaParcelas = painelParcelas.querySelector('.parcelas-lista');
-    var botaoCarrinho = document.querySelector('.btn-add-carrinho[data-preco]');
-    var precoProduto = botaoCarrinho ? parseFloat(botaoCarrinho.dataset.preco) : 0;
-
-    var htmlParcelas = '';
-    for(var n = 1; n <= 5; n++){
-      var valorParcela = (precoProduto / n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      htmlParcelas += '<div class="parcela-item" style="transition-delay:' + (n * 0.03) + 's"><span>' + n + 'x de <b>R$ ' + valorParcela + '</b></span><span>sem juros</span></div>';
-    }
-    htmlParcelas += '<p class="parcelas-boleto">Boleto bancário: à vista, sem acréscimo no valor.</p>';
-    listaParcelas.innerHTML = htmlParcelas;
+    var atualizarParcelas = function(){
+      var botaoCarrinho = document.querySelector('.btn-add-carrinho[data-preco]');
+      var precoProduto = botaoCarrinho ? parseFloat(botaoCarrinho.dataset.preco) : 0;
+      var htmlParcelas = '';
+      for(var n = 1; n <= 5; n++){
+        var valorParcela = (precoProduto / n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        htmlParcelas += '<div class="parcela-item" style="transition-delay:' + (n * 0.03) + 's"><span>' + n + 'x de <b>R$ ' + valorParcela + '</b></span><span>sem juros</span></div>';
+      }
+      htmlParcelas += '<p class="parcelas-boleto">Boleto bancário: à vista, sem acréscimo no valor.</p>';
+      listaParcelas.innerHTML = htmlParcelas;
+    };
+    atualizarParcelas();
 
     toggleParcelas.addEventListener('click', function(){
       var aberto = listaParcelas.classList.toggle('mostrar');

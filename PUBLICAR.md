@@ -65,6 +65,11 @@ WhatsApp funciona normalmente, com "frete a calcular pela equipe".
 
 Edite os arquivos normalmente › GitHub Desktop › escreva o que mudou › **Commit to main** › **Push origin**.
 
+Os preços da linha Microdent em `js/microdent.js` são fictícios e estão identificados como tal.
+Antes de publicar, cadastre os valores reais por produto, atualize os avisos de preço fictício
+e revise as informações e disponibilidade com o fornecedor. Os produtos podem ser adicionados
+ao carrinho; o frete exige peso e medidas reais das embalagens cadastrados no catálogo.
+
 ## Quando for para uma hospedagem com PHP (ex.: Hostinger)
 
 Envie a pasta inteira (incluindo o `api/config.php`, direto pela hospedagem, nunca pelo GitHub)

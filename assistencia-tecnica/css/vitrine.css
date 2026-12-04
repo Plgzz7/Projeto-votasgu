@@ -28,6 +28,9 @@
 /* sombra no "chão", encolhe quando o produto sobe */
 .as-vitrine-sombra{position:absolute;left:30%;right:30%;bottom:30%;height:18px;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);animation:asSombra 4.5s ease-in-out infinite;translate:0 0 20px}
+/* posição calculada pelo js/vitrine.js a partir da base real de cada foto (cada imagem tem proporção diferente) */
+.as-vitrine-sombra.posicionada{left:var(--sombra-x);right:auto;bottom:auto;top:var(--sombra-y);width:var(--sombra-l);margin-top:-9px;
+  translate:none;transition:left .6s ease,top .6s ease,width .6s ease,opacity .3s ease}
 @keyframes asSombra{0%,100%{scale:1 1;opacity:.85}50%{scale:.72 1;opacity:.45}}
 
 /* legenda: marca, nome e modelo do produto da vez */

@@ -143,6 +143,13 @@ button{font-family:inherit;cursor:pointer}
 .cat-item{width:140px;text-align:center}
 .cat-item .circ{width:92px;height:92px;margin:0 auto 12px;border-radius:50%;background:var(--cinza-bg);border:2px solid var(--linha);display:grid;place-items:center;color:var(--azul);transition:all .18s}
 .cat-item:hover .circ{border-color:var(--azul);background:#EAF4FA;transform:translateY(-4px)}
+.cat-item .circ-marca,.cat-item:hover .circ-marca,html[data-tema="escuro"] .cat-item .circ-marca,html[data-tema="escuro"] .cat-item:hover .circ-marca{background:#fff}
+.circ-marca img{width:78px;height:76px;object-fit:contain}
+.circ-marca-nevoni img{width:60px;height:60px}
+.logo-escura,html[data-tema="escuro"] .logo-clara{display:none}
+html[data-tema="escuro"] .logo-escura{display:inline-block}
+html[data-tema="escuro"] .cat-item .circ-marca-nevoni{background:#1C2A37}
+html[data-tema="escuro"] .cat-item:hover .circ-marca-nevoni{background:#20303D}
 .cat-item b{font-family:'Poppins',sans-serif;font-size:.82rem;color:var(--marinho);font-weight:600}
 
 /* ===== destaques (produtos em destaque) ===== */
@@ -261,6 +268,10 @@ footer{background:var(--marinho);color:rgba(255,255,255,.65);font-size:.85rem}
 
 /* ===== página de produto ===== */
 .produto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;padding:20px 0 52px;align-items:start}
+#microdentDetalhe[hidden],#microdentAbas[hidden],#microdentErro[hidden],#microdentVariantesCampo[hidden]{display:none}
+.microdent-variantes{margin-bottom:16px}
+.microdent-variantes label{display:block;font-size:.85rem;font-weight:600;margin-bottom:8px}
+.microdent-variantes select{width:100%;border:2px solid var(--linha);border-radius:8px;padding:10px;font:inherit;background:var(--cinza-bg);color:var(--texto)}
 .galeria{display:flex;gap:14px;min-width:0}
 .galeria-miniaturas{display:flex;flex-direction:column;gap:10px}
 .miniatura{position:relative;width:64px;height:64px;border-radius:8px;border:2px solid var(--linha);background:var(--cinza-bg);display:grid;place-items:center;color:var(--azul);transition:border-color .15s}
@@ -739,6 +750,8 @@ html[data-tema="escuro"] .cats-grupo-titulo{border-color:#22313F}
 .filtro-chips-trilho{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
 .filtro-chips-trilho::-webkit-scrollbar{display:none}
 .filtro-chip{flex:none;border:1.5px solid var(--linha);background:#fff;color:var(--marinho);font-family:'Poppins',sans-serif;font-weight:500;font-size:.82rem;padding:8px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.filtro-chip img{width:30px;height:24px;object-fit:contain;vertical-align:middle;background:#fff;border-radius:4px;margin-right:6px}
+html[data-tema="escuro"] .filtro-chip img.logo-escura{background:transparent}
 .filtro-chip:hover{border-color:var(--azul);color:var(--azul)}
 .filtro-chip.ativo{background:var(--azul);border-color:var(--azul);color:#fff}
 .filtro-chip[hidden]{display:none}

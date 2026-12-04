@@ -198,7 +198,7 @@
             iconeItem(item.nome) +
             '<div class="dados">' +
               '<h4>' + escaparHtml(item.nome) + '</h4>' +
-              '<span class="preco-unit">' + formatarMoeda(item.preco) + ' / un.</span>' +
+              '<span class="preco-unit">' + formatarMoeda(item.preco) + ' / un.' + (precoFicticio(item.nome) ? ' (preço fictício)' : '') + '</span>' +
               '<div class="carrinho-item-linha">' +
                 '<div class="qtd-stepper">' +
                   '<button type="button" class="menos" aria-label="Diminuir quantidade">−</button>' +
@@ -397,6 +397,10 @@
     return '<div class="icone">' + ICONE_PADRAO + '</div>';
   }
 
+  function precoFicticio(nome){
+    return !!(window.Catalogo && window.Catalogo[nome] && window.Catalogo[nome].precoFicticio);
+  }
+
   function escaparHtml(texto){
     var div = document.createElement('div');
     div.textContent = texto;
@@ -405,7 +409,7 @@
 
   function montarLinkWhatsApp(itens){
     var linhas = itens.map(function(item){
-      return '- ' + item.qtd + 'x ' + item.nome + ' (' + formatarMoeda(item.preco * item.qtd) + ')';
+      return '- ' + item.qtd + 'x ' + item.nome + ' (' + formatarMoeda(item.preco * item.qtd) + (precoFicticio(item.nome) ? ', preço fictício a confirmar' : '') + ')';
     });
     var subtotal = subtotalCarrinho(itens);
     var frete = freteValido(itens);

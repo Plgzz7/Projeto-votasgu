@@ -1,0 +1,9 @@
+# NUNCA enviar para o GitHub: contém o token do Melhor Envio
+api/config.php
+
+# arquivos de sistema e do editor
+.DS_Store
+Thumbs.db
+.vscode/
+__pycache__/
+*.log

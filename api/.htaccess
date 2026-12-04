@@ -1,0 +1,7 @@
+# Bloqueia acesso direto ao arquivo com o token
+<Files "config.php">
+  Require all denied
+</Files>
+<Files "config.exemplo.php">
+  Require all denied
+</Files>

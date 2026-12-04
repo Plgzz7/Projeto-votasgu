@@ -6,6 +6,7 @@
  * Como cada produto é classificado:
  *   promocoes        -> card com "Economize" (preço antigo riscado)
  *   residencial...   -> pasta do link do produto (residencial/, hospitalar/, clinica/, esterilizacao/)
+ *   nevoni/microdent  -> marca identificada no atributo data-marca do card
  *   grupo/categoria  -> classificação do catálogo Nevoni, cadastrada em js/catalogo.js
  *                       (Produtos Hospitalares / Farmacêuticos e suas subcategorias)
  */
@@ -19,6 +20,8 @@
     hospitalar:    { titulo: 'Linha Hospitalar',  teste: pasta('hospitalar') },
     clinica:       { titulo: 'Linha Clínica',     teste: pasta('clinica') },
     esterilizacao: { titulo: 'Esterilização',     teste: pasta('esterilizacao') },
+    nevoni:        { titulo: 'Nevoni',           teste: marca('nevoni') },
+    microdent:     { titulo: 'Microdent',         teste: marca('microdent') },
     /* catálogo Nevoni */
     hospitalares:             { titulo: 'Produtos Hospitalares',          teste: grupo('hospitalares') },
     farmaceuticos:            { titulo: 'Produtos Farmacêuticos',         teste: grupo('farmaceuticos') },
@@ -38,6 +41,9 @@
       var link = card.querySelector('a.card-link[href]');
       return !!link && link.getAttribute('href').indexOf(p + '/') === 0;
     };
+  }
+  function marca(nome){
+    return function(card){ return card.dataset.marca === nome; };
   }
   /* dados do catálogo pelo nome do produto (o mesmo do botão de carrinho do card) */
   function dadosCatalogo(card){
@@ -69,6 +75,8 @@
   /* faixa de filtros rápidos: fica presa no topo da tela enquanto o cliente rola os produtos */
   var CHIPS = [
     [null, 'Todos'],
+    ['nevoni', 'Nevoni', 'img/nevoni-logo.png', 'img/nevoni-logo-branca.webp'],
+    ['microdent', 'Microdent', 'img/microdent-logo.webp'],
     ['promocoes', 'Promoções'],
     ['hospitalares', 'Hospitalares'],
     ['farmaceuticos', 'Farmacêuticos'],
@@ -89,7 +97,21 @@
     b.type = 'button';
     b.className = 'filtro-chip';
     b.dataset.chip = c[0] || '';
-    b.textContent = c[1];
+    if(c[2]){
+      var img = document.createElement('img');
+      img.src = c[2];
+      img.alt = '';
+      if(c[3]) img.className = 'logo-clara';
+      b.appendChild(img);
+      if(c[3]){
+        var imgEscura = document.createElement('img');
+        imgEscura.src = c[3];
+        imgEscura.alt = '';
+        imgEscura.className = 'logo-escura';
+        b.appendChild(imgEscura);
+      }
+    }
+    b.appendChild(document.createTextNode(c[1]));
     trilho.appendChild(b);
   });
   /* chip extra para filtros que vêm do menu e não estão na faixa (ex.: Linha Clínica) */

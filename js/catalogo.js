@@ -39,4 +39,10 @@
     'Autoclave de Bancada MM Capellaro':             { grupo: 'outros', categoria: 'outros', ref: 'AUT-6021', peso: 22.0, altura: 40, largura: 44.5, comprimento: 57.3 }, // considerando o modelo 12 L analógico: caixa 57,3x44,5x40 cm, 22 kg (Saúde Quickshop)
     'Seladora MM Capellaro':                         { grupo: 'outros', categoria: 'outros', ref: 'SEL-7008', peso: null, altura: null, largura: null, comprimento: null }
   };
+  (window.MicrodentProdutos || []).forEach(function(produto){
+    window.Catalogo[produto.nomeCarrinho] = {
+      imagem: produto.imagem, grupo: 'microdent', categoria: 'microdent', ref: produto.codigo,
+      peso: null, altura: null, largura: null, comprimento: null, precoFicticio: true
+    };
+  });
 })(window);
