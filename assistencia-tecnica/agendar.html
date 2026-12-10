@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<title>Agendar visita ao laboratório | Votasgu Assistência Técnica</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pagina.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/agenda.css">
+<script src="js/tema.js"></script>
+</head>
+<body class="ag-pagina">
+<header class="ag-topo"><div class="wrap"><a class="as-marca" href="index.html"><img src="img/logo.png" width="40" height="40" alt=""><span><b>Votasgu</b><small>Assistência Técnica</small></span></a></div></header>
+<main class="wrap ag-main">
+  <div class="ag-cartao ag-estreito">
+    <h2 id="agTitulo">Agendar visita ao laboratório</h2>
+    <p id="agTexto" role="status">Carregando…</p>
+    <form id="agForm" hidden>
+      <div id="agSeletor"></div>
+      <p class="ag-erro" role="alert" hidden></p>
+      <button class="btn btn-laranja ag-cheio" type="submit">Confirmar visita</button>
+    </form>
+    <a class="btn btn-azul ag-cheio" id="agWhats" href="https://wa.me/5521990434444" target="_blank" rel="noopener" hidden>Falar com a equipe no WhatsApp</a>
+  </div>
+</main>
+<script src="js/agenda.js"></script>
+<script src="js/agendar.js"></script>
+</body>
+</html>

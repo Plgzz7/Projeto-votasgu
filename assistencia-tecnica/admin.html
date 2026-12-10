@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<title>Área restrita | Votasgu Assistência Técnica</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pagina.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/agenda.css">
+<script src="js/tema.js"></script>
+</head>
+<body class="ag-pagina">
+<header class="ag-topo"><div class="wrap"><a class="as-marca" href="index.html"><img src="img/logo.png" width="40" height="40" alt=""><span><b>Votasgu</b><small>Assistência Técnica</small></span></a><button type="button" class="ag-acao" id="adSair" hidden>Sair</button></div></header>
+<main class="wrap ag-main">
+  <form class="ag-cartao ag-estreito" id="adLogin" hidden>
+    <h2>Área restrita</h2>
+    <label class="at-campo">Usuário<input name="usuario" autocomplete="username" autocapitalize="none" required></label>
+    <label class="at-campo">Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+    <p class="ag-erro" role="alert" hidden></p>
+    <button class="btn btn-azul ag-cheio" type="submit">Entrar</button>
+  </form>
+
+  <div id="adPainel" hidden>
+    <form class="ag-cartao" id="adNovo">
+      <h2>Criar link para o cliente marcar a visita</h2>
+      <p>O cliente abre o link, escolhe um horário livre e a visita aparece na lista abaixo.</p>
+      <div class="ag-novo">
+        <label class="at-campo">Nome do cliente<input name="nome" autocomplete="off" maxlength="200" required></label>
+        <label class="at-campo">WhatsApp (opcional)<input name="telefone" type="tel" autocomplete="off" maxlength="20" placeholder="(21) 99999-9999"></label>
+        <label class="at-campo">Equipamento (opcional)<input name="equipamento" autocomplete="off" maxlength="200"></label>
+        <button class="btn btn-laranja" type="submit">Criar link</button>
+      </div>
+      <div class="ag-linkbox" id="adLink" hidden></div>
+    </form>
+    <p class="ag-erro" id="adErro" role="alert" hidden></p>
+    <section class="ag-secao"><h2>Próximas visitas <span id="adTotal"></span></h2><div id="adProximas"></div></section>
+    <section class="ag-secao"><h2>Links aguardando o cliente</h2><div id="adAguardando"></div></section>
+    <section class="ag-secao"><h2>Anteriores e canceladas</h2><div id="adAnteriores"></div></section>
+  </div>
+</main>
+<script src="js/agenda.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

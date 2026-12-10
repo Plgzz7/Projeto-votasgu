@@ -7,3 +7,7 @@ Thumbs.db
 .vscode/
 __pycache__/
 *.log
+
+# dados de teste da assistência e material interno (o repositório é público)
+cloudflare-worker/*.sqlite*
+precos-nevoni-concorrentes.pdf

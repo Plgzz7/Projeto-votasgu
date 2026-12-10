@@ -1,6 +1,7 @@
 # Como publicar o site da Votasgu (GitHub Pages + Cloudflare)
 
-São três etapas: **(A)** colocar o site no GitHub, **(B)** ligar o frete na Cloudflare e **(C)** conectar os dois.
+São quatro etapas: **(A)** colocar o site no GitHub, **(B)** ligar o frete na Cloudflare, **(C)** conectar os dois
+e **(D)** ligar a agenda da assistência técnica.
 Tudo é gratuito.
 
 > ⚠️ **Nunca envie o arquivo `api/config.php`** para o GitHub: ele tem o token do Melhor Envio.
@@ -58,6 +59,34 @@ WhatsApp funciona normalmente, com "frete a calcular pela equipe".
    ```
 2. No GitHub Desktop: escreva `Liga o frete pela Cloudflare` › **Commit to main** › **Push origin**.
 3. Em 1 a 2 minutos o frete real aparece no site publicado.
+
+---
+
+## D. Ligar a agenda da assistência técnica na Cloudflare
+
+Enquanto esta parte não for feita, o site funciona, mas o número do orçamento é provisório,
+os horários do laboratório não aparecem e a **Área restrita** não abre.
+
+1. Em **dash.cloudflare.com**, abra **Storage & Databases › D1 SQL Database › Create**.
+   Nome: **`votasgu-assistencia`** › **Create**. (Não precisa criar tabelas: elas são criadas sozinhas.)
+2. **Workers & Pages › Create › Create Worker**. Nome: **`votasgu-assistencia`** › **Deploy**.
+3. **Edit code** › apague o exemplo, cole **todo** o conteúdo de `cloudflare-worker/assistencia-worker.js` › **Deploy**.
+4. No Worker › **Bindings › Add › D1 database**: nome da variável **`DB`**, banco **`votasgu-assistencia`**.
+5. No Worker › **Settings › Variables and Secrets › Add**:
+   | Nome | Tipo | Valor |
+   |---|---|---|
+   | `ADMIN_USUARIO` | **Secret** | o usuário do administrador |
+   | `ADMIN_SENHA` | **Secret** | uma senha longa, que não seja usada em outro lugar |
+   | `ORIGENS_PERMITIDAS` | Text | `https://plgzz7.github.io` |
+   | `DIAS_FECHADOS` | Text (opcional) | dias sem laboratório, ex.: `2026-12-24,2026-12-31` |
+6. Confira se o endereço do Worker é o mesmo que está em `assistencia-tecnica/js/agenda.js` (`SERVIDOR`).
+
+A área do administrador fica em `.../assistencia-tecnica/admin.html` (link "Área restrita" no rodapé).
+Horários: segunda a sexta, das 8h às 11h30 e das 13h às 17h30, de 30 em 30 minutos, um cliente por horário.
+Para mudar, edite `TURNOS` no começo de `assistencia-worker.js` e publique o Worker de novo.
+
+**Testar no computador:** rode `python3 servidor-local.py` e, em outro Terminal,
+`node cloudflare-worker/assistencia-local.mjs` (login de teste: `admin` / `teste`).
 
 ---
 

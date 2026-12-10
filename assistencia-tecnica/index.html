@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/pagina.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/vitrine.css">
+<link rel="stylesheet" href="css/agenda.css">
 <script src="js/tema.js"></script>
 </head>
 <body>
@@ -339,6 +340,9 @@
               <input type="text" id="atModelo" placeholder="Ex.: Nevoni 1001-PO" autocomplete="off" required>
             </label>
           </div>
+          <label class="at-campo">Número de série <small>(opcional)</small>
+            <input type="text" id="atSerie" placeholder="Fica na etiqueta do equipamento" autocomplete="off" maxlength="60">
+          </label>
           <label class="at-campo">O que está acontecendo? <em>*</em>
             <textarea id="atDefeito" rows="3" placeholder="Ex.: o motor liga, mas não faz vácuo / faz barulho alto / não liga" required></textarea>
           </label>
@@ -355,18 +359,35 @@
             </label>
           </div>
           <div class="at-campos">
+            <label class="at-campo">CEP <small>(preenche o endereço)</small>
+              <input type="text" id="atCep" placeholder="00000-000" inputmode="numeric" autocomplete="postal-code" maxlength="9">
+            </label>
             <label class="at-campo">Cidade / bairro <em>*</em>
               <input type="text" id="atCidade" placeholder="Ex.: Rio de Janeiro - Vila Valqueire" autocomplete="address-level2" required>
             </label>
+          </div>
+          <label class="at-campo">WhatsApp <small>(opcional)</small>
+            <input type="tel" id="atTelefone" placeholder="(21) 99999-9999" autocomplete="tel" maxlength="20">
+          </label>
+        </fieldset>
+
+        <fieldset class="at-etapa">
+          <legend><span>5</span> Como prefere seguir?</legend>
+          <div class="at-opcoes at-opcoes-2">
+            <label><input type="radio" name="atendimento" value="contato" checked><span><b>Receber contato</b><small>Nossa equipe fala com você</small></span></label>
+            <label><input type="radio" name="atendimento" value="laboratorio"><span><b>Levar ao laboratório</b><small>Escolha o dia e o horário</small></span></label>
+          </div>
+          <div id="atContato" class="at-contato">
             <label class="at-campo">Melhor dia para contato <small>(opcional)</small>
               <input type="date" id="atData">
             </label>
+            <div class="at-opcoes at-opcoes-3 at-turnos">
+              <label><input type="radio" name="turno" value="Manhã" checked><span><b>Manhã</b><small>8h às 12h</small></span></label>
+              <label><input type="radio" name="turno" value="Tarde"><span><b>Tarde</b><small>13h às 18h</small></span></label>
+              <label><input type="radio" name="turno" value="Qualquer horário"><span><b>Tanto faz</b><small>8h às 18h</small></span></label>
+            </div>
           </div>
-          <div class="at-opcoes at-opcoes-3 at-turnos">
-            <label><input type="radio" name="turno" value="Manhã" checked><span><b>Manhã</b><small>8h às 12h</small></span></label>
-            <label><input type="radio" name="turno" value="Tarde"><span><b>Tarde</b><small>13h às 18h</small></span></label>
-            <label><input type="radio" name="turno" value="Qualquer horário"><span><b>Tanto faz</b><small>8h às 18h</small></span></label>
-          </div>
+          <div id="atVisita" hidden></div>
         </fieldset>
 
         <p class="at-erro" role="alert" hidden></p>
@@ -395,7 +416,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.2 1.1-1.7 1.2-.4 0-.9.1-3-.6-2.5-1-4.1-3.5-4.2-3.7-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.7 1.7.8 1.8c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.6-.1l1.8.8c.3.1.4.2.5.3 0 .1 0 .7-.3 1.2z"/></svg>
           Enviar pedido pelo WhatsApp
         </a>
-        <p class="at-previa-nota">Abre o WhatsApp com tudo preenchido. Atendimento de segunda a sexta, das 8h às 18h.</p>
+        <p class="at-previa-nota">Geramos o número do orçamento e abrimos o WhatsApp com tudo preenchido. Atendimento de segunda a sexta, das 8h às 18h.</p>
         </div>
       </aside>
     </div>
@@ -438,7 +459,7 @@
   </div>
   <div class="wrap as-rodape-base">
     <span>© <span id="asAno">2026</span> Votasgu — Soluções e Tecnologias Médicas. Rio de Janeiro/RJ.</span>
-    <span>Assistência técnica própria · Peças genuínas</span>
+    <span>Assistência técnica própria · Peças genuínas · <a class="ag-restrito" href="admin.html" rel="nofollow">Área restrita</a></span>
   </div>
 </footer>
 
@@ -446,7 +467,9 @@
   <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.2 1.1-1.7 1.2-.4 0-.9.1-3-.6-2.5-1-4.1-3.5-4.2-3.7-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.7 1.7.8 1.8c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.6-.1l1.8.8c.3.1.4.2.5.3 0 .1 0 .7-.3 1.2z"/></svg>
 </a>
 
+<script src="../js/dados-cliente.js"></script>
 <script src="js/whatsapp-popup.js"></script>
+<script src="js/agenda.js"></script>
 <script src="js/assistencia.js"></script>
 <script src="js/vitrine.js"></script>
 <script src="js/efeitos-3d.js"></script>

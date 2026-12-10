@@ -1,0 +1,28 @@
+/* Pop-up de identificação do cliente (js/dados-cliente.js) */
+.dc-fundo{position:fixed;inset:0;z-index:290;background:rgba(10,25,40,.55);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.dc-fundo[hidden],.dc-caixa [hidden]{display:none}
+.dc-caixa{position:relative;width:100%;max-width:440px;background:#fff;border-radius:16px;padding:28px 24px 24px;box-shadow:0 24px 60px rgba(5,20,35,.35)}
+.dc-caixa h3{font-size:1.15rem;color:var(--marinho);margin:0 36px 18px 0}
+.dc-fechar{position:absolute;top:18px;right:14px;width:40px;height:40px;display:grid;place-items:center;background:none;border:none;border-radius:50%;color:var(--texto-suave);cursor:pointer}
+.dc-fechar:hover{background:var(--cinza-bg)}
+.dc-campo{display:block;font-size:.8rem;font-weight:600;color:var(--marinho);margin-bottom:14px}
+.dc-campo small{font-weight:400;color:var(--texto-suave)}
+.dc-campo input{display:block;width:100%;margin-top:6px;border:1.5px solid var(--linha);border-radius:10px;padding:11px 13px;font-family:inherit;font-size:16px;color:var(--texto);background:#fff}
+.dc-campo input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(14,125,190,.15)}
+.dc-campo input:disabled,.dc-campo input:read-only{background:var(--cinza-bg)}
+.dc-campo input.dc-invalido{border-color:#C0392B}
+.dc-tipo:not(:empty){margin-left:6px;padding:2px 9px;border-radius:99px;background:var(--verde);color:#fff;font-size:.7rem}
+.dc-marcar{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;font-size:.82rem;color:var(--texto);cursor:pointer}
+.dc-marcar input{width:18px;height:18px;accent-color:var(--azul)}
+.dc-endereco{margin:-4px 0 14px;padding:10px 13px;border-radius:10px;background:var(--cinza-bg);font-size:.84rem;line-height:1.5;color:var(--texto)}
+.dc-linha{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.dc-linha-cidade{grid-template-columns:1fr 70px}
+.dc-erro{margin-bottom:14px;padding:10px 13px;border-radius:10px;background:#FBEAEA;color:#A2281B;font-size:.84rem;font-weight:600}
+.dc-caixa .dc-enviar{width:100%;cursor:pointer}
+.dc-enviar:disabled{opacity:.65;cursor:default}
+
+html[data-tema="escuro"] .dc-caixa{background:#17232F}
+html[data-tema="escuro"] .dc-caixa h3,html[data-tema="escuro"] .dc-campo{color:#F2F5F7}
+html[data-tema="escuro"] .dc-campo input{background:#0F1B26}
+html[data-tema="escuro"] .dc-campo input:disabled,html[data-tema="escuro"] .dc-campo input:read-only{background:#1C2A37}
+html[data-tema="escuro"] .dc-erro{background:#3A1A17;color:#FFB4AA}

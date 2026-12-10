@@ -4,7 +4,9 @@
  *  - abas de equipamentos atendidos
  *  - cards de serviço que preenchem o formulário
  *  - formulário com prévia ao vivo da mensagem e envio pelo WhatsApp
- *    (o pop-up "Levando você até a Central de Vendas" do whatsapp-popup.js aparece no envio)
+ *  - visita ao laboratório com horário marcado (agenda.js)
+ *  - no envio: pop-up de CPF/CNPJ (../js/dados-cliente.js), número de orçamento gerado pelo servidor
+ *    e só então o botão do WhatsApp (o pop-up "Levando você até a Central de Vendas" do whatsapp-popup.js aparece no envio)
  */
 (function(){
   var WHATSAPP = '5521990434444';
@@ -67,10 +69,13 @@
   var campos = {
     tipo: document.getElementById('atTipo'),
     modelo: document.getElementById('atModelo'),
+    serie: document.getElementById('atSerie'),
     defeito: document.getElementById('atDefeito'),
     nome: document.getElementById('atNome'),
     empresa: document.getElementById('atEmpresa'),
+    cep: document.getElementById('atCep'),
     cidade: document.getElementById('atCidade'),
+    telefone: document.getElementById('atTelefone'),
     data: document.getElementById('atData')
   };
   var previa = document.getElementById('atPrevia');
@@ -96,23 +101,60 @@
   }
   function ou(valor, padrao){ return valor.trim() || padrao; }
 
-  function montarMensagem(){
+  /* ---------- visita ao laboratório ---------- */
+  var blocoContato = document.getElementById('atContato');
+  var blocoVisita = document.getElementById('atVisita');
+  var agenda = Agenda.seletor(blocoVisita, function(){ erro.hidden = true; atualizar(false); });
+  var agendaCarregada = false;
+  function querVisita(){ return radio('atendimento') === 'laboratorio'; }
+  function alternarAtendimento(){
+    blocoContato.hidden = querVisita();
+    blocoVisita.hidden = !querVisita();
+    if(querVisita() && !agendaCarregada){ agendaCarregada = true; agenda.recarregar(); }
+  }
+
+  /* ---------- CEP preenche a cidade (o mesmo CEP usado na loja) ---------- */
+  function preencherCidade(){
+    campos.cep.value = DadosCliente.formatarCep(campos.cep.value);
+    var cep = campos.cep.value;
+    if(cep.length !== 9) return;
+    DadosCliente.salvarCep(cep);
+    DadosCliente.buscarEndereco(cep).then(function(e){
+      if(!e || campos.cep.value !== cep) return;
+      campos.cidade.value = e.cidade + (e.bairro ? ' - ' + e.bairro : '');
+      campos.cidade.classList.remove('invalido');
+      atualizar(false);
+    }).catch(function(){ /* sem internet para o CEP: o cliente digita a cidade */ });
+  }
+  campos.cep.addEventListener('input', preencherCidade);
+
+  /* envio = { numero, dados, confirmada } só depois que o orçamento foi gerado; antes disso é a prévia */
+  function montarMensagem(envio){
     var urgente = radio('urgencia').indexOf('URGENTE') === 0;
     var modelo = campos.modelo.value.trim();
     var contato = campos.data.value ? dataBR(campos.data.value) + ' (' + radio('turno') + ')' : 'A combinar (' + radio('turno') + ')';
     var linhas = [
       '*SOLICITAÇÃO DE ASSISTÊNCIA TÉCNICA — VOTASGU*',
+      '*Orçamento:* ' + (envio ? envio.numero : '[gerado ao enviar]'),
       '',
       '*Serviço:* ' + radio('servico'),
       '*Prioridade:* ' + (urgente ? '🔴 ' : '') + radio('urgencia'),
       '*Equipamento:* ' + campos.tipo.value + (modelo ? ' — ' + modelo : ' — [marca e modelo]'),
+      '*Número de série:* ' + ou(campos.serie.value, 'não informado'),
       '*Defeito / necessidade:* ' + ou(campos.defeito.value, '[descreva o que está acontecendo]'),
       '',
       '*Nome:* ' + ou(campos.nome.value, '[seu nome]')
     ];
     if(campos.empresa.value.trim()) linhas.push('*Clínica / empresa:* ' + campos.empresa.value.trim());
     linhas.push('*Cidade / bairro:* ' + ou(campos.cidade.value, '[cidade / bairro]'));
-    linhas.push('*Melhor dia para contato:* ' + contato);
+    if(campos.telefone.value.trim()) linhas.push('*WhatsApp:* ' + campos.telefone.value.trim());
+    if(querVisita()){
+      var v = agenda.valor();
+      linhas.push('*Visita ao laboratório:* ' + (v ? Agenda.comSemana(v.data) + ', às ' + v.hora + (envio && !envio.confirmada ? ' (a confirmar)' : '') : 'horário a combinar'));
+    }else{
+      linhas.push('*Melhor dia para contato:* ' + contato);
+    }
+    if(envio) linhas.push('', DadosCliente.texto(envio.dados).replace(/^([^:\n]+:)/gm, '*$1*'));
     return linhas.join('\n');
   }
 
@@ -120,7 +162,6 @@
   function escapar(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
   function atualizar(animar){
     previa.innerHTML = escapar(montarMensagem()).replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
-    enviar.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(montarMensagem());
     avisoUrgente.hidden = radio('urgencia').indexOf('URGENTE') !== 0;
     var servico = radio('servico');
     document.querySelectorAll('.at-servico').forEach(function(card){
@@ -136,7 +177,7 @@
     erro.hidden = true;
     atualizar(false);
   });
-  form.addEventListener('change', function(){ atualizar(true); });
+  form.addEventListener('change', function(){ alternarAtendimento(); atualizar(true); });
 
   /* validação no envio: se faltar algo, não abre o WhatsApp */
   var obrigatorios = [
@@ -146,10 +187,10 @@
     [campos.cidade, 'Informe a cidade e o bairro.']
   ];
   enviar.addEventListener('click', function(e){
+    e.preventDefault();
     for(var i = 0; i < obrigatorios.length; i++){
       var campo = obrigatorios[i][0];
       if(!campo.value.trim()){
-        e.preventDefault();
         campo.classList.add('invalido');
         erro.textContent = obrigatorios[i][1];
         erro.hidden = false;
@@ -158,8 +199,62 @@
         return;
       }
     }
-    enviar.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(montarMensagem());
+    if(querVisita() && !agenda.valor() && !agenda.foraDoAr()){
+      erro.textContent = 'Escolha o dia e o horário da visita ao laboratório.';
+      erro.hidden = false;
+      blocoVisita.scrollIntoView({ behavior: reduzirMovimento ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+    DadosCliente.abrir({ cep: campos.cep.value, botao: 'Gerar orçamento', aoConfirmar: gerarOrcamento });
   });
+
+  /* ---------- gera o número e mostra o botão do WhatsApp ---------- */
+  function gerarOrcamento(dados){
+    var visita = querVisita() ? agenda.valor() : null;
+    var pedido = {
+      nome: campos.nome.value, telefone: campos.telefone.value, empresa: campos.empresa.value, cidade: campos.cidade.value,
+      servico: radio('servico'), urgencia: radio('urgencia'), equipamento: campos.tipo.value + ' — ' + campos.modelo.value.trim(),
+      serie: campos.serie.value, defeito: campos.defeito.value,
+      documento: dados.documento, ie: dados.ie, email: dados.email, endereco: dados.endereco
+    };
+    if(visita){ pedido.data = visita.data; pedido.hora = visita.hora; }
+    return Agenda.pedir('/solicitacoes', pedido).then(function(r){
+      mostrarPronto({ numero: r.numero, dados: dados, confirmada: true }, visita);
+      if(visita) agenda.recarregar();
+    }, function(falha){
+      if(falha.status && falha.status < 500){
+        if(falha.status === 409) agenda.recarregar();
+        throw falha;
+      }
+      /* servidor fora do ar: o cliente não fica sem atendimento; o número sai daqui e a equipe confirma a visita */
+      var d = new Date();
+      var sufixo = Math.random().toString(36).slice(2, 6).toUpperCase();
+      mostrarPronto({ numero: 'AT-' + iso(d).replace(/-/g, '') + '-' + sufixo, dados: dados, confirmada: false }, visita);
+    });
+  }
+
+  var pronto;
+  function mostrarPronto(envio, visita){
+    if(!pronto){
+      pronto = document.createElement('div');
+      pronto.className = 'ag-fundo';
+      pronto.innerHTML = '<div class="ag-cartao ag-pronto" role="dialog" aria-modal="true" aria-labelledby="agProntoTitulo">' +
+        '<h2 id="agProntoTitulo">Orçamento gerado</h2><span class="ag-numero"></span><p></p>' +
+        '<a class="btn" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><button type="button">Fechar</button></div>';
+      document.body.appendChild(pronto);
+      pronto.querySelector('button').addEventListener('click', function(){ pronto.hidden = true; });
+      pronto.querySelector('a').addEventListener('click', function(){ pronto.hidden = true; });
+      document.addEventListener('keydown', function(e){ if(e.key === 'Escape') pronto.hidden = true; });
+    }
+    pronto.querySelector('.ag-numero').textContent = envio.numero;
+    pronto.querySelector('p').textContent = !visita ? 'Envie a mensagem para a nossa equipe continuar o atendimento.'
+      : envio.confirmada ? 'Visita marcada para ' + Agenda.comSemana(visita.data) + ', às ' + visita.hora + '. Envie a mensagem para avisar a nossa equipe.'
+      : 'A nossa equipe vai confirmar o horário da visita pelo WhatsApp.';
+    var link = pronto.querySelector('a');
+    link.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(montarMensagem(envio));
+    pronto.hidden = false;
+    setTimeout(function(){ link.focus(); }, 0); // depois que o pop-up de dados devolver o foco
+  }
 
   /* ---------- cards de serviço: marcam no formulário e rolam até ele ---------- */
   var toast = document.createElement('div');
@@ -185,5 +280,8 @@
     });
   });
 
+  campos.cep.value = DadosCliente.lerCep();
+  alternarAtendimento(); // o navegador pode restaurar a opção marcada ao voltar para a página
   atualizar(false);
+  preencherCidade();
 })();
